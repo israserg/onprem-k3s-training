@@ -1,0 +1,70 @@
+# Drill 1 workloads. Apply: kubectl apply -f 04-drills/ex1-rescheduling.yaml
+apiVersion: v1
+kind: Namespace
+metadata: { name: drill }
+---
+# Default tolerations: pods on a NotReady node are evicted only after 300 s.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web-default, namespace: drill }
+spec:
+  replicas: 6
+  selector: { matchLabels: { app: web-default } }
+  template:
+    metadata: { labels: { app: web-default } }
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app: web-default } }
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          resources: { requests: { cpu: 10m, memory: 16Mi } }
+---
+# Same app, but evicted 20 s after the node goes NotReady/unreachable.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web-fast, namespace: drill }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: web-fast } }
+  template:
+    metadata: { labels: { app: web-fast } }
+    spec:
+      tolerations:
+        - { key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 20 }
+        - { key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 20 }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app: web-fast } }
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          resources: { requests: { cpu: 10m, memory: 16Mi } }
+---
+# Stateful pod on a local-path volume (bound to ONE node's disk).
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: db, namespace: drill }
+spec:
+  serviceName: db
+  replicas: 1
+  selector: { matchLabels: { app: db } }
+  template:
+    metadata: { labels: { app: db } }
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.37
+          command: ["sh", "-c", "echo data-$(date +%s) >> /data/log.txt; sleep 36000"]
+          volumeMounts: [{ name: data, mountPath: /data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        resources: { requests: { storage: 100Mi } }
