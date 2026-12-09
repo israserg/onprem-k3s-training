@@ -1,0 +1,6 @@
+# Values for the gha-runner-scale-set chart. githubConfigUrl and the secret are passed with --set in install.sh.
+# The Helm release name (k3s-runners) becomes the `runs-on:` label in workflows.
+minRunners: 0          # scale to zero: a runner pod exists only while a job is queued/running
+maxRunners: 2          # 2 agents x (2 vCPU / 4 GB): one runner pod per node is comfortable
+containerMode:
+  type: dind           # Docker daemon as a sidecar so jobs can `docker build`. Needs a privileged container.

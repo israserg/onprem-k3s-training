@@ -1,0 +1,7 @@
+*.tfstate*
+.terraform/
+02-ansible/inventory.yml
+02-ansible/k3s-ansible/
+backend.hcl
+terraform.tfvars
+tfplan

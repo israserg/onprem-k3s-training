@@ -1,0 +1,2 @@
+bucket = "k3s-training-7f3a9c-tfstate"
+prefix = "k3s-training/infra"

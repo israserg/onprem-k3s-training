@@ -1,0 +1,15 @@
+# Vars for the k3s-ansible roles (see k3s-ansible/inventory-sample.yml). Lives next to inventory.yml,
+# which Terraform regenerates, so nothing here is lost on re-apply.
+k3s_version: v1.37.3+k3s1          # stable channel on 2026-12-09
+api_endpoint: "{{ hostvars[groups['server'][0]]['ansible_host'] }}"
+
+# token omitted on purpose: the first server generates it and agents read it from there.
+# (HA with several servers needs an explicit token. Later phase.)
+
+# Bind everything to the private VPC address; Flannel VXLAN then runs node-to-node over the VPC.
+# --tls-san adds the public IP to the API server certificate so kubectl from WSL validates.
+extra_server_args: "--node-ip {{ k3s_node_ip }} --tls-san {{ api_endpoint }}"
+extra_agent_args: "--node-ip {{ k3s_node_ip }}"
+
+# Role default is ~/.kube/config.new; use our own file so ~/.kube/config (EKS/GKE contexts) is never touched.
+kubeconfig: ~/.kube/k3s-training.yaml

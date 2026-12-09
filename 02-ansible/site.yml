@@ -1,0 +1,3 @@
+---
+- import_playbook: 00-prep.yml
+- import_playbook: k3s-ansible/playbooks/site.yml

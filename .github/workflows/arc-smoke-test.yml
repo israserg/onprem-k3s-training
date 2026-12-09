@@ -1,0 +1,12 @@
+# Lives at the repo root: .github/workflows/arc-smoke-test.yml
+name: arc-smoke-test
+on: workflow_dispatch
+jobs:
+  smoke:
+    runs-on: k3s-runners          # = Helm release name of the scale set
+    steps:
+      - run: |
+          echo "runner pod: $(hostname)"; cat /etc/os-release | head -2; uname -m
+          kubectl version --client 2>/dev/null || echo "no kubectl in runner image (expected)"
+      - name: Docker works (dind sidecar)
+        run: docker version --format '{{.Server.Version}}' && docker run --rm alpine:3 echo hello-from-dind

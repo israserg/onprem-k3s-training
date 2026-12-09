@@ -1,0 +1,2 @@
+# cp terraform.tfvars.example terraform.tfvars  (gitignored)
+my_ip_cidr = "CHANGE_ME/32" # curl -4 ifconfig.me
