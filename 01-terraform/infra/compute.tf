@@ -12,6 +12,7 @@ resource "google_compute_instance" "server" {
   name         = "k3s-server-1"
   machine_type = var.machine_type
   tags         = ["k3s"]
+  allow_stopping_for_update = true # lets Terraform resize (machine_type) by stopping and restarting the VM
   boot_disk {
     initialize_params {
       image = data.google_compute_image.rocky.self_link
@@ -31,6 +32,7 @@ resource "google_compute_instance" "agent" {
   name         = "k3s-agent-${count.index + 1}"
   machine_type = var.machine_type
   tags         = ["k3s"]
+  allow_stopping_for_update = true # lets Terraform resize (machine_type) by stopping and restarting the VM
   boot_disk {
     initialize_params {
       image = data.google_compute_image.rocky.self_link

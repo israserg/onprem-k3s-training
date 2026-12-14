@@ -21,7 +21,7 @@ resource "google_compute_firewall" "internal" {
   allow { protocol = "icmp" }
 }
 
-# You -> nodes: SSH and the Kubernetes API only, from your IP
+# You -> nodes: SSH, the Kubernetes API and HTTP(S) ingress, from your IP only
 resource "google_compute_firewall" "admin" {
   name          = "k3s-allow-admin"
   network       = google_compute_network.vpc.name
@@ -29,6 +29,6 @@ resource "google_compute_firewall" "admin" {
   target_tags   = ["k3s"]
   allow {
     protocol = "tcp"
-    ports    = ["22", "6443"]
+    ports    = ["22", "6443", "80", "443"] # 80/443: Traefik ingress (Rancher UI), still only from my_ip_cidr
   }
 }
