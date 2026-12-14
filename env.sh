@@ -1,3 +1,5 @@
+#unset alien variables
+unset $(env | grep -oE '^(AWS_|AZURE_|ARM_|TF_VAR_|CLOUDSDK_|GCP_|GOOGLE_)[A-Za-z0-9_]*' | cut -d= -f1);
 # Shared variables. Load once per terminal (do NOT execute it):  source ~/work/onprem-k3s-training/env.sh
 # Project ID is globally unique and can never be reused after deletion.
 export GCP_PROJECT_ID=k3s-training-7f3a9c
