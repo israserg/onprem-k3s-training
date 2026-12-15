@@ -30,14 +30,14 @@ jobs:
 
       - name: Run and test the container
         run: |
-          docker run -d --name t -p 8080:80 "$IMAGE:$TAG"
+          docker run -d --name demo-test -p 8080:80 "$IMAGE:$TAG"
           for i in $(seq 1 10); do
             if curl -fs http://localhost:8080 | grep -q "amd64" && curl -fs -o /dev/null http://localhost:8080/game.js; then
-              echo "Test passed"; docker rm -f t; exit 0
+              echo "Test passed"; docker rm -f demo-test; exit 0
             fi
             sleep 2
           done
-          docker logs t; docker rm -f t; exit 1
+          docker logs demo-test; docker rm -f demo-test; exit 1
 
       - name: Log in to ghcr.io
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
