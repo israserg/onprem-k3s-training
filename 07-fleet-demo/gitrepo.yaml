@@ -7,6 +7,9 @@ metadata:
 spec:
   repo: https://github.com/israserg/onprem-k3s-training
   branch: main
+  # Default is false: Fleet then only REPORTS drift (bundle shows "Modified"). With true it reverts manual changes.
+  correctDrift:
+    enabled: true
   paths:
     - 07-fleet-demo/deploy
   targets:
