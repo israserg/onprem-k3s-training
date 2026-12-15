@@ -5,5 +5,5 @@ helm:
   values:
     # THE GITOPS PIN: the image to run. After each successful build-push-ghcr run, put its tag here and push.
     image:
-      tag: "1.0.3-b4c7679"
+      tag: "1.0.4-144a681"
     replicaCount: 2
