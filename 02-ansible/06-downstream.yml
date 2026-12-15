@@ -1,0 +1,58 @@
+---
+# Downstream cluster for the Rancher import exercise: ONE standalone k3s node, separate from the main cluster.
+# Run:  ansible-playbook 00-prep.yml -e prep_hosts=downstream && ansible-playbook 06-downstream.yml
+- name: Standalone k3s on the downstream VM
+  hosts: downstream
+  become: true
+  vars:
+    rancher_host: rancher.k3s.corp.example.com
+    rancher_ip: "{{ hostvars[groups['server'][0]]['k3s_node_ip'] }}"   # main server's PRIVATE ip (stable across stop/start)
+    corp_ca: ~/corp-ca-training/ca.crt                                 # public part only
+  tasks:
+    - name: Corporate root CA into the OS trust store (curl on the node, and anything that reads the system bundle)
+      ansible.builtin.copy:
+        src: "{{ corp_ca }}"
+        dest: /etc/pki/ca-trust/source/anchors/corp-training-root-ca.crt
+        mode: "0644"
+      register: ca
+
+    - name: Rebuild the trust bundle
+      ansible.builtin.command: update-ca-trust
+      when: ca.changed
+
+    - name: Name resolution for the node itself (no corporate DNS in this lab, so /etc/hosts stands in for it)
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        regexp: "{{ rancher_host | regex_escape }}"
+        line: "{{ rancher_ip }} {{ rancher_host }}"
+
+    - name: Install k3s (official script; it also installs the k3s-selinux RPM on RHEL-family)
+      ansible.builtin.shell: curl -sfL https://get.k3s.io | sh -s - server --node-ip {{ k3s_node_ip }} --write-kubeconfig-mode 0644
+      environment:
+        INSTALL_K3S_VERSION: "{{ k3s_version }}"
+      args:
+        creates: /usr/local/bin/k3s
+
+    - name: Wait for the node to be Ready
+      ansible.builtin.command: k3s kubectl wait --for=condition=Ready node --all --timeout=120s
+      changed_when: false
+
+    # PODS do not read the node's /etc/hosts. cattle-cluster-agent must resolve the Rancher name from INSIDE a pod,
+    # so teach CoreDNS (k3s imports kube-system/coredns-custom *.override). In real life corporate DNS does this.
+    - name: CoreDNS override for the Rancher hostname
+      ansible.builtin.shell: |
+        k3s kubectl apply -f - <<YAML
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: coredns-custom
+          namespace: kube-system
+        data:
+          rancher.override: |
+            hosts {
+              {{ rancher_ip }} {{ rancher_host }}
+              fallthrough
+            }
+        YAML
+      register: cd
+      changed_when: "'unchanged' not in cd.stdout"

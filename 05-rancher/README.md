@@ -77,3 +77,31 @@ which is itself an interview point. For this lab it is easier to destroy the VMs
 - How do you secure the Rancher UI with a corporate CA, and what must downstream clusters trust?
 - How do you back up and restore Rancher? How do you upgrade it and then the downstream clusters (order)?
 - How do Projects, global/cluster/project roles and an external identity provider (AD/SAML) fit together?
+
+## Exercise 6: downstream cluster (import)
+
+`k3s-ds-1` is a separate single-node k3s. Rancher (running on the `local` cluster) will manage it.
+
+### Build it
+
+```bash
+cd ~/work/onprem-k3s-training/01-terraform/infra && terraform apply        # adds 1 VM, regenerates inventory.yml
+cd ../../02-ansible && ansible downstream -m ping
+ansible-playbook 00-prep.yml -e prep_hosts=downstream
+ansible-playbook 06-downstream.yml
+```
+
+### Import it
+
+1. Rancher UI > Cluster Management > **Import Existing** > **Generic**. Name it `ds-1`, then Create.
+2. The page shows a `kubectl apply -f https://rancher.k3s.corp.example.com/v3/import/....yaml` command. Run it **on the downstream node**:
+   `ssh rocky@<ds public ip>` then `sudo k3s kubectl apply -f https://...` (the node trusts the corporate CA and resolves the name via /etc/hosts).
+3. Watch: `sudo k3s kubectl -n cattle-system get pods -w`. The `cattle-cluster-agent` starts and opens an OUTBOUND tunnel to Rancher.
+4. The cluster turns Active in the UI. Note its provider is "Imported" (Rancher manages it but did not build it).
+
+### Questions to answer
+
+- Which direction are the connections? (ds -> Rancher only. Open a firewall for 443 on Rancher, nothing inbound on the downstream.)
+- Why does a pod need CoreDNS config, when the node already has /etc/hosts? (Pods use CoreDNS, not the node hosts file.)
+- Create a project and a user for `ds-1` and compare with `local`. Is `alice` allowed there? (No, bindings are per cluster.)
+- `kubectl -n cattle-system get deploy` on ds-1: what did Rancher install? Remove the cluster in the UI and see what stays.

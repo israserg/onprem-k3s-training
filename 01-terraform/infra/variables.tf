@@ -26,3 +26,8 @@ variable "agent_count" {
   type    = number
   default = 2
 }
+
+variable "downstream_machine_type" {
+  type    = string
+  default = "e2-medium" # 2 vCPU / 4 GB, enough for k3s + cattle-cluster-agent
+}
