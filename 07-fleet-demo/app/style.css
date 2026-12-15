@@ -1,6 +1,6 @@
 /* Tuning knobs are the variables in :root. */
 :root {
-  --bg: #f6f8fb; --panel: #ffffff; --text: #1b2430; --muted: #5d6b7c; --line: #dfe5ee;
+  --bg: #6dbbb7; --panel: #ffffff; --text: #1b2430; --muted: #5d6b7c; --line: #dfe5ee;
   --matched: #d9f2e3;
   --back: #5d6b7c;      /* unknown architecture, e.g. the page opened without the container */
   --card-max: 160px;    /* largest card on big screens */
