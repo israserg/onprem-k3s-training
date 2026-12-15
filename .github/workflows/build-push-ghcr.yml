@@ -1,0 +1,55 @@
+# Builds the demo image on the ARC runners (k3s) and pushes it to ghcr.io. Deployment is NOT done here: Fleet does it.
+name: build-push-ghcr
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "07-fleet-demo/app/**"
+      - ".github/workflows/build-push-ghcr.yml"
+
+permissions:
+  contents: read
+  packages: write        # the built-in GITHUB_TOKEN may push to ghcr, no PAT needed
+
+jobs:
+  build:
+    runs-on: k3s-runners   # our scale set (dind sidecar provides docker)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set image name and tag
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"            # ghcr names must be lowercase
+          echo "IMAGE=ghcr.io/$OWNER/k3s-demo" >> "$GITHUB_ENV"
+          echo "TAG=1.0.${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      # amd64 only: both k3s nodes and the downstream VM are amd64. (The multi-arch variant is in the eks-demo-app repo.)
+      - name: Build
+        run: docker build -t "$IMAGE:$TAG" 07-fleet-demo/app/
+
+      - name: Run and test the container
+        run: |
+          docker run -d --name t -p 8080:80 "$IMAGE:$TAG"
+          for i in $(seq 1 10); do
+            if curl -fs http://localhost:8080 | grep -q "amd64" && curl -fs -o /dev/null http://localhost:8080/game.js; then
+              echo "Test passed"; docker rm -f t; exit 0
+            fi
+            sleep 2
+          done
+          docker logs t; docker rm -f t; exit 1
+
+      - name: Log in to ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Push
+        run: docker push "$IMAGE:$TAG"
+
+      - name: Summary
+        run: |
+          {
+            echo "## Published"
+            echo "Image: \`$IMAGE:$TAG\`"
+            echo
+            echo "**To deploy:** set \`image.tag: \"$TAG\"\` in \`07-fleet-demo/deploy/fleet.yaml\` and push. Fleet does the rest."
+          } >> "$GITHUB_STEP_SUMMARY"

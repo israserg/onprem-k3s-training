@@ -1,0 +1,35 @@
+# Defaults. fleet.yaml overrides what differs per environment.
+# Used only when autoscaling is disabled.
+replicaCount: 2
+
+# HorizontalPodAutoscaler. When enabled it owns the replica count, so the Deployment
+# omits "replicas" (otherwise Argo CD selfHeal would keep resetting what the HPA sets).
+# Needs metrics-server in the cluster and CPU requests on the pod (see resources below).
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  # Percent of the pod's CPU *request* (25m below), averaged over all pods.
+  targetCPUUtilizationPercentage: 60
+
+# Scheduling. All off by default, so the chart still works on any cluster.
+# Needs a multi-arch image tag (an image index with linux/amd64 and linux/arm64), otherwise the pod
+# on the other architecture cannot pull the image ("no match for platform").
+spreadAcrossArchitectures: false
+# Example for the "apps" Karpenter pool of the arc-training cluster (see eks-arc/apps.tf):
+#   nodeSelector: { karpenter.sh/nodepool: apps }
+#   tolerations: [{ key: dedicated, operator: Equal, value: apps, effect: NoSchedule }]
+nodeSelector: {}
+tolerations: []
+
+image:
+  repository: ghcr.io/israserg/k3s-demo
+  # Set by fleet.yaml (the GitOps pin). Empty falls back to the chart's appVersion.
+  tag: ""
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    memory: 64Mi

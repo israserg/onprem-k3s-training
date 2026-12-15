@@ -1,0 +1,9 @@
+# Fleet reads this file next to Chart.yaml: it is the "how to deploy this bundle" part.
+defaultNamespace: demo        # created by Fleet on the target cluster
+helm:
+  releaseName: demo
+  values:
+    # THE GITOPS PIN: the image to run. After each successful build-push-ghcr run, put its tag here and push.
+    image:
+      tag: "REPLACE-WITH-TAG-FROM-THE-WORKFLOW-SUMMARY"
+    replicaCount: 2

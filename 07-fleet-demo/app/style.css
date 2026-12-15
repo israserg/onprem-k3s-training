@@ -1,0 +1,79 @@
+/* Tuning knobs are the variables in :root. */
+:root {
+  --bg: #f6f8fb; --panel: #ffffff; --text: #1b2430; --muted: #5d6b7c; --line: #dfe5ee;
+  --matched: #d9f2e3;
+  --back: #5d6b7c;      /* unknown architecture, e.g. the page opened without the container */
+  --card-max: 160px;    /* largest card on big screens */
+  --gap: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #11161d; --panel: #1a212b; --text: #e8edf3; --muted: #9aa8b8; --line: #2b3542;
+          --matched: #1e4531; }
+}
+body[data-arch^="amd64"] { --back: #2563c9; }  /* blue */
+body[data-arch^="arm64"] { --back: #d9700f; }  /* orange */
+
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 8px;
+       padding: 10px; background: var(--bg); color: var(--text);
+       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+header, footer { text-align: center; }
+h1 { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 6px;
+     font-size: 1.25rem; }
+h1 img { width: 40px; height: auto; }
+h1 span { color: var(--muted); font-weight: 400; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 18px; }
+.bar p { margin: 0; color: var(--muted); }
+.bar strong { color: var(--text); font-variant-numeric: tabular-nums; }
+label { color: var(--muted); }
+button, select { font: inherit; color: var(--text); background: var(--panel);
+                 border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+
+/* main takes all the height left over. It is a size container, so the cards can be sized from
+   its real width and height (cqw / cqh) instead of guessing how tall the header is. */
+main { flex: 1; min-height: 200px; container-type: size; display: grid; place-items: center; }
+
+#board {
+  --cols: var(--cols-wide);
+  --rows: var(--rows-wide);
+  --size: min(var(--card-max),
+              (100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols),
+              (100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--size));
+  grid-auto-rows: var(--size);
+  gap: var(--gap);
+}
+@media (orientation: portrait) {
+  #board { --cols: var(--cols-tall); --rows: var(--rows-tall); }
+}
+
+.card { position: relative; padding: 0; border: 0; background: none; perspective: 600px; }
+.card .inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .35s; }
+.card.open .inner { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; display: grid; place-items: center; backface-visibility: hidden;
+        border-radius: 12%; line-height: 1; user-select: none; }
+.back { background: var(--back) repeating-linear-gradient(45deg,
+          transparent 0 6px, rgb(255 255 255 / .12) 6px 12px); }
+.front { background: var(--panel); border: 1px solid var(--line); transform: rotateY(180deg);
+         font-size: calc(var(--size) * .6); }
+.card.matched { cursor: default; }
+.card.matched .front { background: var(--matched); }
+.card:not(.open):hover .back { filter: brightness(1.12); }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+
+dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 20px; margin: 0;
+     font-size: .85rem; }
+dl div { display: flex; gap: 6px; }
+dt { color: var(--muted); }
+dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+dialog { text-align: center; color: var(--text); background: var(--panel);
+         border: 1px solid var(--line); border-radius: 16px; padding: 20px 32px; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card .inner { transition: none; }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Multi-arch demo</title>
+    <link rel="icon" href="logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+    <script src="game.js" defer></script>
+  </head>
+  <!-- data-arch picks the card back colour. 40-show-arch.sh fills it in at container start. -->
+  <body data-arch="__ARCH__">
+    <header>
+      <h1><img src="logo.svg" alt=""> Multi-arch demo <span>Memory</span></h1>
+      <div class="bar">
+        <p>Moves <strong id="moves">0</strong></p>
+        <p>Time <strong id="time">00:00</strong></p>
+        <p>Pairs <strong id="pairs">0/24</strong></p>
+        <label>Level
+          <select id="level">
+            <option value="easy">Easy (16)</option>
+            <option value="medium">Medium (32)</option>
+            <option value="hard" selected>Hard (48)</option>
+          </select>
+        </label>
+        <button type="button" id="restart">New game</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="board" aria-label="Memory cards"></div>
+      <noscript>This game needs JavaScript.</noscript>
+    </main>
+
+    <footer>
+      <dl>
+        <div><dt>Architecture</dt><dd>__ARCH__</dd></div>
+        <div><dt>Pod</dt><dd>__POD__</dd></div>
+        <div><dt>Node</dt><dd>__NODE__</dd></div>
+      </dl>
+    </footer>
+
+    <dialog id="win" aria-labelledby="win-title">
+      <h2 id="win-title">All pairs found!</h2>
+      <p id="summary"></p>
+      <form method="dialog">
+        <button value="again" autofocus>Play again</button>
+        <button value="close">Close</button>
+      </form>
+    </dialog>
+  </body>
+</html>

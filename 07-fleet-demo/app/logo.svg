@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 128" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">Two CPU chips, x86 and ARM, sharing one image</title>
+  <defs>
+    <linearGradient id="chip-x86" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b9bff"/>
+      <stop offset="1" stop-color="#2757d6"/>
+    </linearGradient>
+    <linearGradient id="chip-arm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3ddc9a"/>
+      <stop offset="1" stop-color="#0a8f63"/>
+    </linearGradient>
+  </defs>
+
+  <!-- pins of the x86 chip (left) -->
+  <g stroke="#2757d6" stroke-width="5" stroke-linecap="round">
+    <line x1="22" y1="22" x2="22" y2="34"/><line x1="40" y1="22" x2="40" y2="34"/><line x1="58" y1="22" x2="58" y2="34"/>
+    <line x1="22" y1="94" x2="22" y2="106"/><line x1="40" y1="94" x2="40" y2="106"/><line x1="58" y1="94" x2="58" y2="106"/>
+    <line x1="6" y1="48" x2="14" y2="48"/><line x1="6" y1="64" x2="14" y2="64"/><line x1="6" y1="80" x2="14" y2="80"/>
+  </g>
+  <!-- pins of the ARM chip (right) -->
+  <g stroke="#0a8f63" stroke-width="5" stroke-linecap="round">
+    <line x1="102" y1="22" x2="102" y2="34"/><line x1="120" y1="22" x2="120" y2="34"/><line x1="138" y1="22" x2="138" y2="34"/>
+    <line x1="102" y1="94" x2="102" y2="106"/><line x1="120" y1="94" x2="120" y2="106"/><line x1="138" y1="94" x2="138" y2="106"/>
+    <line x1="146" y1="48" x2="154" y2="48"/><line x1="146" y1="64" x2="154" y2="64"/><line x1="146" y1="80" x2="154" y2="80"/>
+  </g>
+
+  <!-- the two chips overlap: one image, two architectures -->
+  <rect x="14" y="30" width="72" height="68" rx="12" fill="url(#chip-x86)"/>
+  <rect x="74" y="30" width="72" height="68" rx="12" fill="url(#chip-arm)" stroke="#ffffff" stroke-width="4"/>
+
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <text x="42" y="73" font-size="22">x86</text>
+    <text x="112" y="73" font-size="22">ARM</text>
+  </g>
+</svg>

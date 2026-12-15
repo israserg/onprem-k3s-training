@@ -1,0 +1,16 @@
+# Applied on the Rancher (local) cluster. Fleet then clones the repo and deploys to the matching downstream cluster(s).
+apiVersion: fleet.cattle.io/v1alpha1
+kind: GitRepo
+metadata:
+  name: k3s-demo
+  namespace: fleet-default      # fleet-default = downstream clusters; fleet-local = the Rancher cluster itself
+spec:
+  repo: https://github.com/israserg/onprem-k3s-training
+  branch: main
+  paths:
+    - 07-fleet-demo/deploy
+  targets:
+    - name: ds-1-only
+      clusterSelector:
+        matchLabels:
+          management.cattle.io/cluster-display-name: ds-1

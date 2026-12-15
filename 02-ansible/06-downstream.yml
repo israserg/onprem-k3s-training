@@ -8,6 +8,9 @@
     rancher_host: rancher.k3s.corp.example.com
     rancher_ip: "{{ hostvars[groups['server'][0]]['k3s_node_ip'] }}"   # main server's PRIVATE ip (stable across stop/start)
     corp_ca: ~/corp-ca-training/ca.crt                                 # public part only
+    # group_vars/k3s_cluster.yml does not apply to this group (on purpose), so read the version from a main-cluster host:
+    k3s_version: "{{ hostvars[groups['server'][0]]['k3s_version'] }}"
+  # NOTE: sudo's secure_path on RHEL-family excludes /usr/local/bin, so call /usr/local/bin/k3s by full path.
   tasks:
     - name: Corporate root CA into the OS trust store (curl on the node, and anything that reads the system bundle)
       ansible.builtin.copy:
@@ -34,25 +37,36 @@
         creates: /usr/local/bin/k3s
 
     - name: Wait for the node to be Ready
-      ansible.builtin.command: k3s kubectl wait --for=condition=Ready node --all --timeout=120s
+      ansible.builtin.command: /usr/local/bin/k3s kubectl wait --for=condition=Ready node --all --timeout=60s
+      register: ready
+      until: ready.rc == 0          # right after install the Node object may not exist yet
+      retries: 10
+      delay: 6
       changed_when: false
 
     # PODS do not read the node's /etc/hosts. cattle-cluster-agent must resolve the Rancher name from INSIDE a pod,
-    # so teach CoreDNS (k3s imports kube-system/coredns-custom *.override). In real life corporate DNS does this.
-    - name: CoreDNS override for the Rancher hostname
+    # so teach CoreDNS. In real life corporate DNS does this.
+    # Use a *.server key (its own server block), NOT *.override: the default Corefile already has a `hosts` plugin
+    # inside the main block, and CoreDNS allows it only once per block (a second one crash-loops CoreDNS).
+    # CoreDNS reads the imports only at start, hence the restart. delete first so a stale key (rancher.override) cannot survive.
+    - name: CoreDNS server block for the Rancher hostname
       ansible.builtin.shell: |
-        k3s kubectl apply -f - <<YAML
+        K=/usr/local/bin/k3s
+        $K kubectl -n kube-system delete cm coredns-custom --ignore-not-found
+        $K kubectl apply -f - <<YAML
         apiVersion: v1
         kind: ConfigMap
         metadata:
           name: coredns-custom
           namespace: kube-system
         data:
-          rancher.override: |
-            hosts {
-              {{ rancher_ip }} {{ rancher_host }}
-              fallthrough
+          rancher.server: |
+            {{ rancher_host }}:53 {
+              errors
+              hosts {
+                {{ rancher_ip }} {{ rancher_host }}
+              }
             }
         YAML
-      register: cd
-      changed_when: "'unchanged' not in cd.stdout"
+        $K kubectl -n kube-system rollout restart deploy coredns
+        $K kubectl -n kube-system rollout status deploy coredns --timeout=90s
