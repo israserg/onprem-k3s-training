@@ -1,6 +1,6 @@
 locals {
-  ssh_key = trimspace(file(pathexpand(var.ssh_public_key_path)))
-  agent_names = toset([for i in range(var.agent_count) : "k3s-agent-${i + 1}"])   # {"k3s-agent-1", "k3s-agent-2"}
+  ssh_key     = trimspace(file(pathexpand(var.ssh_public_key_path)))
+  agent_names = toset([for i in range(var.agent_count) : "k3s-agent-${i + 1}"]) # {"k3s-agent-1", "k3s-agent-2"}
 }
 
 # Rocky Linux 9 = RHEL-compatible (free; RHEL images carry a license surcharge)

@@ -1,8 +1,8 @@
 resource "google_compute_instance" "this" {
-  name         = var.name
-  machine_type = var.machine_type
-  tags         = ["k3s"]
-  allow_stopping_for_update = true
+  name                      = var.name
+  machine_type              = var.machine_type
+  tags                      = ["k3s"]
+  allow_stopping_for_update = true # lets Terraform resize (machine_type) by stopping and restarting the VM
   boot_disk {
     initialize_params {
       image = var.image
