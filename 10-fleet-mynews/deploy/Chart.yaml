@@ -1,0 +1,6 @@
+apiVersion: v2
+name: mynews
+description: mynews (FastAPI) deployed to the downstream cluster by Rancher Fleet
+type: application
+version: 0.1.0
+appVersion: "0.21.0"

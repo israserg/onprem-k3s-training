@@ -1,0 +1,15 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/israserg/mynews
+  tag: ""            # set by fleet.yaml (the GitOps pin); empty falls back to the chart's appVersion
+
+containerPort: 8000  # the Dockerfile runs uvicorn on 8000
+
+# Python + FastAPI idles around 60-100Mi. Memory limit has headroom; no CPU limit (avoids throttling).
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    memory: 256Mi

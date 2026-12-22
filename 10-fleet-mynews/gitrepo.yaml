@@ -1,0 +1,19 @@
+# Applied on the Rancher (local) cluster, like 07-fleet-demo/gitrepo.yaml. A second GitRepo = a second, independent
+# deployment pipeline: its own status in Continuous Delivery, its own bundle, same target cluster (ds-1).
+apiVersion: fleet.cattle.io/v1alpha1
+kind: GitRepo
+metadata:
+  name: mynews
+  namespace: fleet-default
+spec:
+  repo: https://github.com/israserg/onprem-k3s-training
+  branch: main
+  correctDrift:
+    enabled: true
+  paths:
+    - 10-fleet-mynews/deploy
+  targets:
+    - name: ds-1-only
+      clusterSelector:
+        matchLabels:
+          management.cattle.io/cluster-display-name: ds-1
