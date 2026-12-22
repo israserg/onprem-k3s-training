@@ -1,0 +1,15 @@
+# Drill 3: memory limit smaller than what the process allocates -> OOMKilled (exit code 137) -> CrashLoopBackOff.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: oom-demo
+  namespace: basics
+spec:
+  containers:
+    - name: stress
+      image: polinux/stress
+      command: ["stress"]
+      args: ["--vm", "1", "--vm-bytes", "150M", "--vm-hang", "1"]
+      resources:
+        requests: { memory: 50Mi }
+        limits: { memory: 100Mi }

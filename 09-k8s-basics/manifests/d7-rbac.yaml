@@ -1,0 +1,30 @@
+# Drill 7: a ServiceAccount that may only read pods in this namespace.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: viewer
+  namespace: basics
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+  namespace: basics
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: viewer-binding
+  namespace: basics
+subjects:
+  - kind: ServiceAccount
+    name: viewer
+    namespace: basics
+roleRef:
+  kind: Role
+  name: pod-reader
+  apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,10 @@
+# Drill 8: PodDisruptionBudget for the web Deployment: voluntary evictions (drain) must leave at least 2 pods.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web-pdb
+  namespace: basics
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels: { app: web }

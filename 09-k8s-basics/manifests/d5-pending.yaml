@@ -1,0 +1,19 @@
+# Drill 5: a pod that asks for more CPU than any node has stays Pending (the scheduler uses REQUESTS).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: too-big
+  namespace: basics
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: too-big }
+  template:
+    metadata:
+      labels: { app: too-big }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          resources:
+            requests: { cpu: "100m" }
