@@ -4,5 +4,5 @@ helm:
   values:
     # THE GITOPS PIN: change the tag here and push to roll out a new version.
     image:
-      tag: "0.21.0"
+      tag: "0.22.0"
     replicaCount: 1
