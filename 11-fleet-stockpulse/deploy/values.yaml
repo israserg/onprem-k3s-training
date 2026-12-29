@@ -1,0 +1,24 @@
+image:
+  repository: ghcr.io/israserg/stockpulse
+  tag: ""                     # set by fleet.yaml (the GitOps pin); empty falls back to the chart's appVersion
+
+postgresImage: postgres:17-alpine
+database: stockpulse
+secretName: stockpulse-secrets   # keys: db-password, admin-password. Created by hand, never in git.
+backupsToKeep: 5
+restoreFrom: ""                  # a backup file name, to restore it once before Odoo starts (see README)
+
+# ds-1 is an e2-medium (4 GB, no swap) that also runs k3s and the Rancher agents.
+odoo:
+  resources:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {memory: 1Gi}
+postgres:
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 384Mi}
+
+storage:
+  database: 3Gi
+  filestore: 2Gi
+  backups: 3Gi

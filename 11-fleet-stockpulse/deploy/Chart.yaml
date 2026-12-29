@@ -1,0 +1,6 @@
+apiVersion: v2
+name: stockpulse
+description: Odoo 19 with the stockpulse module, and its PostgreSQL, deployed to the downstream cluster by Rancher Fleet
+type: application
+version: 0.1.0
+appVersion: "19.0.1.2.0"

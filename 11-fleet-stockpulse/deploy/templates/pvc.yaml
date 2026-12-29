@@ -1,0 +1,14 @@
+{{- range $name, $size := .Values.storage }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+  annotations:
+    helm.sh/resource-policy: keep   # deleting the app must not delete its data
+spec:
+  accessModes: [ReadWriteOnce]      # storage class: the cluster default (local-path on k3s)
+  resources:
+    requests:
+      storage: {{ $size }}
+{{- end }}

@@ -1,0 +1,18 @@
+# Applied on the Rancher (local) cluster, like the mynews one: its own status in Continuous Delivery, target ds-1.
+apiVersion: fleet.cattle.io/v1alpha1
+kind: GitRepo
+metadata:
+  name: stockpulse
+  namespace: fleet-default
+spec:
+  repo: https://github.com/israserg/onprem-k3s-training
+  branch: main
+  correctDrift:
+    enabled: true
+  paths:
+    - 11-fleet-stockpulse/deploy
+  targets:
+    - name: ds-1-only
+      clusterSelector:
+        matchLabels:
+          management.cattle.io/cluster-display-name: ds-1

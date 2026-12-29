@@ -1,0 +1,7 @@
+defaultNamespace: stockpulse   # create it first: the Secret must be there before the pods (see README)
+helm:
+  releaseName: stockpulse
+  values:
+    # THE GITOPS PIN: change the tag here and push to roll out a new version.
+    image:
+      tag: "19.0.1.2.0"
