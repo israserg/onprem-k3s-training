@@ -4,4 +4,4 @@ helm:
   values:
     # THE GITOPS PIN: change the tag here and push to roll out a new version.
     image:
-      tag: "19.0.1.2.0"
+      tag: "19.0.1.3.0"
